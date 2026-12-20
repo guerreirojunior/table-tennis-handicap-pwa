@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Tenis de Mesa Greenlife</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="icon-192.png" alt="" width="40" height="40">
+        </div>
+        <div>
+          <p class="brand-kicker">Confraternização</p>
+          <h1>Tenis de Mesa Greenlife</h1>
+        </div>
+      </div>
+      <button id="btn-install" class="btn btn-ghost btn-small hidden" type="button">Instalar</button>
+    </header>
+
+    <main>
+      <section class="panel">
+        <div class="section-head row">
+          <div>
+            <p class="step">1. Jogadores</p>
+            <h2>Cadastre a galera</h2>
+          </div>
+          <div class="row-actions">
+            <button id="btn-draw-match" class="btn btn-ghost btn-small" type="button">Sortear partida</button>
+          </div>
+        </div>
+        <div class="roster-add">
+          <label class="field roster-field">
+            <span>Nome do jogador</span>
+            <input id="player-name" type="text" placeholder="Ex.: Ana" maxlength="18">
+          </label>
+          <button id="btn-add-player" class="btn btn-primary btn-small" type="button">Adicionar</button>
+        </div>
+        <div id="roster-list" class="roster-list"></div>
+        <p id="roster-empty" class="hint">Nenhum jogador cadastrado. Adicione nomes para sortear partidas.</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-head row">
+          <div>
+            <p class="step">2. Mini torneio</p>
+            <h2>Chaveamento</h2>
+          </div>
+          <div class="row-actions">
+            <button id="btn-make-tournament" class="btn btn-ghost btn-small" type="button">Gerar torneio</button>
+            <button id="btn-clear-tournament" class="btn btn-ghost btn-small" type="button">Limpar</button>
+          </div>
+        </div>
+        <p class="hint hint-block">Gera partidas aleatórias com os jogadores cadastrados. Carregue uma partida, jogue e marque o vencedor para avançar.</p>
+        <div id="tournament-view" class="tournament-view"></div>
+        <p id="tournament-empty" class="hint">Nenhum torneio gerado.</p>
+      </section>
+
+      <section class="panel setup-panel">
+        <div class="section-head row">
+          <div>
+            <p class="step">3. Montar a partida</p>
+            <h2>Quem vai jogar?</h2>
+          </div>
+          <div class="row-actions">
+            <button id="btn-draw" class="btn btn-ghost btn-small" type="button">Sortear papéis/nível</button>
+          </div>
+        </div>
+        <div class="players-grid">
+          <label class="field">
+            <span id="label-a-role">Jogador A <small id="role-a-note">(com handicap)</small></span>
+            <input id="player-a" type="text" placeholder="Nome do jogador A" maxlength="18" value="Jogador A">
+          </label>
+          <label class="field">
+            <span id="label-b-role">Jogador B <small id="role-b-note">(recebe vantagem)</small></span>
+            <input id="player-b" type="text" placeholder="Nome do jogador B" maxlength="18" value="Jogador B">
+          </label>
+        </div>
+        <p id="draw-result" class="draw-result">Papéis definidos manualmente. Use "Sortear papéis" para deixar na sorte.</p>
+
+        <div class="gap-control">
+          <div class="gap-label-row">
+            <label for="gap">Diferença de nível</label>
+            <span id="gap-value" class="pill">Média</span>
+          </div>
+          <input id="gap" type="range" min="1" max="3" step="1" value="2">
+          <div class="gap-ticks" aria-hidden="true">
+            <span>Pequena</span>
+            <span>Média</span>
+            <span>Grande</span>
+          </div>
+          <p class="hint">O sorteio pode definir os papéis e o nível. Você também pode ajustar manualmente.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head row">
+          <div>
+            <p class="step">4. Regras de equilíbrio</p>
+            <h2>Escolha os handicaps</h2>
+          </div>
+          <div class="row-actions">
+            <button id="btn-suggest" class="btn btn-ghost btn-small" type="button">Sugerir regras</button>
+            <button id="btn-clear" class="btn btn-ghost btn-small" type="button">Limpar</button>
+          </div>
+        </div>
+        <p class="hint hint-block">O app seleciona regras aleatórias de acordo com o nível. Toque em "Sugerir regras" para gerar outro grupo.</p>
+        <p id="rules-meta" class="rules-meta"></p>
+        <div id="rules-list" class="rules-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <p class="step">5. Formato</p>
+          <h2>Detalhes da partida</h2>
+        </div>
+        <div class="format-grid">
+          <label class="field">
+            <span>Pontos para vencer</span>
+            <select id="target-points">
+              <option value="11" selected>11 pontos</option>
+              <option value="15">15 pontos</option>
+              <option value="21">21 pontos</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Vantagem inicial para <strong id="label-b">Jogador B</strong> <small>(quem recebe vantagem)</small></span>
+            <select id="head-start">
+              <option value="0" selected>Sem vantagem</option>
+              <option value="2">+2 pontos</option>
+              <option value="3">+3 pontos</option>
+              <option value="4">+4 pontos</option>
+              <option value="5">+5 pontos</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <div class="start-bar">
+        <button id="btn-start" class="btn btn-primary" type="button">Começar partida</button>
+        <p class="start-note">As regras aparecem na tela durante o jogo.</p>
+      </div>
+
+      <section id="game-panel" class="panel game-panel hidden" aria-live="polite">
+        <div class="section-head row">
+          <div>
+            <p class="step">Partida em andamento</p>
+            <h2 id="game-title">Boa partida!</h2>
+          </div>
+          <button id="btn-new" class="btn btn-ghost btn-small" type="button">Nova partida</button>
+        </div>
+
+        <div class="scoreboard">
+          <div class="score-side score-a">
+            <p class="score-name" id="score-name-a">Jogador A</p>
+            <p class="score-tag">mais experiente</p>
+            <div class="score-value" id="score-a">0</div>
+            <div class="score-actions">
+              <button class="btn btn-score" data-team="a" data-delta="1" type="button">+1</button>
+              <button class="btn btn-score btn-score-muted" data-team="a" data-delta="-1" type="button">-1</button>
+            </div>
+          </div>
+          <div class="score-divider">
+            <span class="vs">x</span>
+            <p class="target-note">melhor de <span id="target-display">11</span></p>
+          </div>
+          <div class="score-side score-b">
+            <p class="score-name" id="score-name-b">Jogador B</p>
+            <p class="score-tag">menos experiente</p>
+            <div class="score-value" id="score-b">0</div>
+            <div class="score-actions">
+              <button class="btn btn-score" data-team="b" data-delta="1" type="button">+1</button>
+              <button class="btn btn-score btn-score-muted" data-team="b" data-delta="-1" type="button">-1</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="winner-banner" class="winner-banner hidden"></div>
+
+        <div class="active-rules">
+          <h3>Regras ativas nesta partida</h3>
+          <ul id="active-rules-list" class="active-rules-list"></ul>
+          <p id="no-rules-msg" class="hint hidden">Nenhum handicap selecionado — jogo livre.</p>
+        </div>
+
+        <div class="game-tools">
+          <button id="btn-swap-serve" class="btn btn-ghost" type="button">Trocar saque inicial</button>
+          <button id="btn-reset-score" class="btn btn-ghost" type="button">Zerar placar</button>
+        </div>
+        <p id="serve-indicator" class="serve-indicator"></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Feito para a confraternização — o objetivo é todo mundo se divertir.</p>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
